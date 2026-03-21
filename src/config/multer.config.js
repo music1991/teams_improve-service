@@ -15,7 +15,7 @@ if (isProduction) {
     api_secret: process.env.CLOUDINARY_SECRET
   });
 
-  storage = new CloudinaryStorage({
+  storage = new CloudinaryStorage({ 
     cloudinary: cloudinary,
     params: {
       folder: 'recursos_app',
