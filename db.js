@@ -1,5 +1,7 @@
 const { neon } = require('@neondatabase/serverless');
-require('dotenv').config();
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
 
 const sql = neon(process.env.DATABASE_URL);
 
@@ -20,30 +22,29 @@ async function saveUserSession(userId, durationSeconds) {
   }
 }
 
-// --- NUEVA SECCIÓN DE RECURSOS ---
 
-// 1. Guardar un nuevo recurso
 async function saveResourceToDB({ title, url, type }) {
   try {
+    // IMPORTANTE: Asegúrate de que los nombres de las columnas coincidan 
+    // exactamente con los de tu tabla en Neon (Case-sensitive)
     const result = await sql`
       INSERT INTO resources (title, url, type, created_at)
       VALUES (${title}, ${url}, ${type}, NOW())
       RETURNING *;
     `;
-    
-    // 🔍 PRUEBA ESTO: Mira si result es un array o un objeto
-    console.log("DB Result Raw:", result[0]); 
 
-    // Neon suele devolver un array directo [ {id: 1, ...} ]
-    // Si ves que en la terminal sale [ { ... } ], usa result[0]
-    //throw new error("ERROR", result[0])
+    // Neon Serverless devuelve un array. Verificamos que no esté vacío.
+    if (!result || result.length === 0) {
+      throw new Error("La base de datos no devolvió el recurso creado.");
+    }
+
     return result[0]; 
   } catch (error) {
-    console.error("❌ Error en SQL:", error);
-    throw error;
+    // Esto imprimirá el error REAL en los logs de Vercel (no solo [object Object])
+    console.error("❌ Error detallado en Neon SQL:", error);
+    throw error; 
   }
 }
-
 // 2. Obtener listado completo
 async function getResourcesFromDB() {
   try {
