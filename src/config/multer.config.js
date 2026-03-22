@@ -4,33 +4,39 @@ const fs = require('fs');
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
-// 1. Verificación de variables de entorno (Log para depuración en Vercel)
-const hasCloudinaryConfig = process.env.CLOUDINARY_NAME && process.env.CLOUDINARY_KEY && process.env.CLOUDINARY_SECRET;
+// 1. Verificación de variables de entorno
+const hasCloudinaryConfig =
+  !!process.env.CLOUDINARY_NAME &&
+  !!process.env.CLOUDINARY_KEY &&
+  !!process.env.CLOUDINARY_SECRET;
+
+if (hasCloudinaryConfig) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_NAME,
+    api_key: process.env.CLOUDINARY_KEY,
+    api_secret: process.env.CLOUDINARY_SECRET,
+    secure: true,
+  });
+
+  console.log('Cloudinary configurado');
+  console.log('cloud_name:', process.env.CLOUDINARY_NAME);
+  console.log('api_key:', process.env.CLOUDINARY_KEY);
+  console.log('api_secret_exists:', !!process.env.CLOUDINARY_SECRET);
+}
 
 let storage;
 
 if (hasCloudinaryConfig) {
-  // CONFIGURACIÓN PARA VERCEL (NUBE)
-if (process.env.CLOUDINARY_URL) {
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_NAME || 'dujmkrr81u'
-     });
-    console.log("✅ Multer: Configurado mediante CLOUDINARY_URL");
-}
-
   storage = new CloudinaryStorage({
-    cloudinary: cloudinary,
-    params: async (req, file) => {
-      // Determinamos si es un PDF o una imagen para Cloudinary
-     // const isPdf = file.mimetype === 'application/pdf';
-      return {
-        upload_preset: 'recursos_preset', // <--- Asegúrate de que este sea el nombre real del preset
-        resource_type: 'auto',
-      };
-    },
+    cloudinary,
+    params: async () => ({
+      folder: 'recursos',
+    resource_type: 'raw',
+    type: 'upload',
+    format: 'pdf',
+    access_mode: 'public',
+    }),
   });
-  console.log(" Almacenamiento configurado en Cloudinary");
-
 } else {
   // CONFIGURACIÓN PARA TU PC (LOCAL)
   const uploadDir = path.join(process.cwd(), 'uploads');
