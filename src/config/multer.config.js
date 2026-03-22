@@ -11,24 +11,21 @@ let storage;
 
 if (hasCloudinaryConfig) {
   // CONFIGURACIÓN PARA VERCEL (NUBE)
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_NAME,
-    api_key: process.env.CLOUDINARY_KEY,
-    api_secret: process.env.CLOUDINARY_SECRET
-  });
+if (process.env.CLOUDINARY_URL) {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_NAME || 'dujmkrr81u'
+     });
+    console.log("✅ Multer: Configurado mediante CLOUDINARY_URL");
+}
 
   storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: async (req, file) => {
       // Determinamos si es un PDF o una imagen para Cloudinary
-      const isPdf = file.mimetype === 'application/pdf';
+     // const isPdf = file.mimetype === 'application/pdf';
       return {
-        folder: 'recursos_app',
-        // 'auto' permite subir imágenes, PDFs y documentos sin error
-        resource_type: 'auto', 
-        public_id: `${Date.now()}-${file.originalname.split('.')[0].replace(/\s+/g, '_')}`,
-        // Si es PDF, forzamos el formato para evitar conflictos
-        format: isPdf ? 'pdf' : undefined 
+        upload_preset: 'recursos_preset', // <--- Asegúrate de que este sea el nombre real del preset
+        resource_type: 'auto',
       };
     },
   });
