@@ -55,11 +55,6 @@ const uploadResource = async (req, res) => {
     });
 
   } catch (error) {
-    // ESTO ES LO QUE DEBES CAMBIAR:
-    console.error("ERROR DETALLADO:", error); 
-    
-    // Si el error viene de la base de datos o Cloudinary, 
-    // esto ayudará a que el log de Vercel no sea un simple [object Object]
     res.status(500).json({ 
       success: false, 
       message: error.message || "Error desconocido en el servidor",
@@ -68,9 +63,8 @@ const uploadResource = async (req, res) => {
   }
 };
 
-
 module.exports = { 
   uploadResource, 
   getResources,
-  getById 
+  getById
 };
