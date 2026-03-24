@@ -4,7 +4,20 @@ const updateEvaluationScore = async (evaluationData) => {
   try {
     console.log("--- 🛠️ SERVICE: Procesando actualización ---");
     
-    const result = await db.updateEvaluationScoreByEmailAndForm(evaluationData);
+    const result = await db.updateEvaluationScoreByEmail(evaluationData);
+    
+    return result;
+  } catch (error) {
+    console.error("❌ Error en Resource Service:", error.message);
+    throw error;
+  }
+};
+
+const updateEvaluationStatus = async (evaluationId, status) => {
+  try {
+    console.log("--- 🛠️ SERVICE: Procesando actualización ---");
+    
+    const result = await db.patchEvaluationStatusById(evaluationId, status);
     
     return result;
   } catch (error) {
@@ -14,5 +27,6 @@ const updateEvaluationScore = async (evaluationData) => {
 };
 
 module.exports = {
-  updateEvaluationScore
+  updateEvaluationScore,
+  updateEvaluationStatus
 };
