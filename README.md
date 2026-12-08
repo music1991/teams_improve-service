@@ -1,6 +1,6 @@
 # Teams Improve — Services
 
-Companion backend for [Teams Improve](https://github.com/music1991/auth_app), my university thesis project.
+Companion backend for [Teams Improve](https://github.com/music1991/teams_improve-app), my university thesis project.
 It handles the work that does not fit in the Next.js app: **real-time presence over WebSockets**,
 **file uploads**, and a **webhook that receives evaluation results from Google Forms**.
 
